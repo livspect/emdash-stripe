@@ -13,7 +13,7 @@ As of mid-2026 there is no other working Stripe integration for EmDash (the offi
 
 ## Requirements
 
-- EmDash **1.4+** (1.x), registered in-process via `plugins:` (not `sandboxed:` — stripe-node needs the host Worker's `fetch`/`SubtleCrypto`).
+- EmDash **1.8+** (1.x; sites on 1.4–1.7 stay on `1.0.x`), registered in-process via `plugins:` (not `sandboxed:` — stripe-node needs the host Worker's `fetch`/`SubtleCrypto`).
 - A Stripe account and secret key.
 
 ## Compatibility
@@ -28,6 +28,7 @@ land in a new major version, so `^1.0.0` picks up every 1.x fix and feature.
 | 0.7.0 | 1.4+ (1.x) | 23 (`2026-10-28.endive`) — first release on npm as `@livspect/emdash-stripe` |
 | 1.0.0 | 1.4+ (1.x) | 23 (`2026-10-28.endive`) — the optional orders collection never receives entries (the `status` key is refused) |
 | 1.0.1 | 1.4+ (1.x, tested on 1.8) | 23 (`2026-10-28.endive`) |
+| 1.1.x | 1.8+ (1.x) | 23 (`2026-10-28.endive`) |
 
 Sites still on EmDash 0.27 should pin `github:tmyuu/emdash-stripe#v0.5.0`.
 
@@ -378,11 +379,10 @@ pnpm test        # vitest (no network: Stripe calls are stubbed)
 ## Releasing
 
 1. Bump `version` in `package.json` and in the descriptor in `src/index.ts`.
-2. Rebuild and commit `dist/` (`npm run build`); it stays committed so GitHub
+2. Rebuild and commit `dist/` (`pnpm build`); it stays committed so GitHub
    installs keep working.
-   If dependencies changed, regenerate `package-lock.json` with the npm version
-   pinned in the workflow, from a clean directory:
-   `npx npm@11.19.1 install --package-lock-only` (copy only `package.json` there).
+   Dependencies are managed with pnpm (the version in `packageManager`);
+   commit `pnpm-lock.yaml`.
 3. Merge to `main`, then push a `vX.Y.Z` tag. The `Publish to npm` workflow
    checks the tag against `package.json`, rebuilds, verifies `dist/` and
    publishes with npm trusted publishing.
