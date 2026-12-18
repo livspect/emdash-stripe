@@ -1,6 +1,6 @@
 {
   "name": "@livspect/emdash-stripe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "EmDash CMS plugin: Stripe payments for content entries. Hosted/embedded Checkout, Payment Intents, subscriptions via Stripe Prices, signature-verified webhooks, payment records, optional CMS order entries and event forwarding. CMS entries are the source of truth for what is sellable.",
   "type": "module",
   "main": "dist/index.mjs",

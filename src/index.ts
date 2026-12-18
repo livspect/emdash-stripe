@@ -61,7 +61,7 @@ import type { PluginDescriptor } from "emdash";
 export function stripePayments(): PluginDescriptor {
   return {
     id: "stripe",
-    version: "1.0.0",
+    version: "1.0.1",
     format: "standard",
     entrypoint: "@livspect/emdash-stripe/sandbox",
     // content:read — resolve sellable entries (names/prices) server-side.
