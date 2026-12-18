@@ -17,19 +17,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # pnpm version comes from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      # Pin npm: package-lock.json is written with this version (see README,
-      # Releasing). A newer npm can reject it as out of sync.
+      # Trusted publishing needs npm >= 11.5.1; pin the version we verified.
       - run: npm install -g npm@11.19.1
       - name: Check the tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
       - name: Check the committed dist matches the build
         run: git diff --exit-code dist
       - run: npm publish --access public

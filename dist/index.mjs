@@ -1,4 +1,4 @@
-//#region src/index.ts
+// src/index.ts
 /**
 * Build the EmDash plugin descriptor for Stripe payments. Takes no arguments —
 * everything is configured from the admin settings page (see sandbox-entry).
@@ -6,7 +6,7 @@
 function stripePayments() {
 	return {
 		id: "stripe",
-		version: "1.0.1",
+		version: "1.1.0",
 		format: "standard",
 		entrypoint: "@livspect/emdash-stripe/sandbox",
 		capabilities: [
@@ -27,5 +27,4 @@ function stripePayments() {
 		storage: { payments: { indexes: ["createdAt", "status"] } }
 	};
 }
-//#endregion
 export { stripePayments as default, stripePayments };

@@ -1,7 +1,7 @@
 import { pluginResponse } from "emdash/plugin";
 import { env } from "cloudflare:workers";
 import Stripe from "stripe";
-//#region src/stripe.ts
+// src/stripe.ts
 /**
 * Stripe client + money/signing helpers for emdash-stripe.
 *
@@ -22,7 +22,7 @@ import Stripe from "stripe";
 function getStripe(secretKey) {
 	return new Stripe(secretKey, { httpClient: Stripe.createFetchHttpClient() });
 }
-const ZERO_DECIMAL = new Set([
+const ZERO_DECIMAL = /* @__PURE__ */ new Set([
 	"bif",
 	"clp",
 	"djf",
@@ -39,7 +39,7 @@ const ZERO_DECIMAL = new Set([
 	"xof",
 	"xpf"
 ]);
-const THREE_DECIMAL = new Set([
+const THREE_DECIMAL = /* @__PURE__ */ new Set([
 	"bhd",
 	"jod",
 	"kwd",
@@ -122,8 +122,7 @@ async function verifyTrustedToken(secret, token) {
 		return null;
 	}
 }
-//#endregion
-//#region src/i18n.ts
+// src/i18n.ts
 /** Supported languages, in the order shown in the settings dropdown. */
 const LANGS = ["en", "ja"];
 function isLang(v) {
@@ -307,8 +306,7 @@ const LOCALES = {
 function getLocale(lang) {
 	return LOCALES[lang];
 }
-//#endregion
-//#region src/config.ts
+// src/config.ts
 const K = {
 	language: "settings:language",
 	secretKey: "settings:secretKey",
@@ -426,8 +424,7 @@ async function loadSettings(ctx) {
 		forwardBinding: (await getStr(ctx, K.forwardBinding)).trim()
 	};
 }
-//#endregion
-//#region src/admin.ts
+// src/admin.ts
 async function buildSettingsPage(ctx) {
 	const cfg = await loadSettings(ctx);
 	const t = getLocale(cfg.lang).admin;
@@ -763,8 +760,7 @@ async function handleAdmin(routeCtx, ctx) {
 	if (it.type === "form_submit" && it.action_id === "save_settings") return saveSettings(ctx, it.values ?? {});
 	return { blocks: [] };
 }
-//#endregion
-//#region src/sandbox-entry.ts
+// src/sandbox-entry.ts
 /**
 * Sandbox entrypoint for emdash-stripe.
 *
@@ -1228,9 +1224,10 @@ async function handleSubscription(routeCtx, ctx) {
 			quantity: i.quantity
 		});
 	}
+	const meta = itemsMetadata(items);
 	const metadata = {
 		source: METADATA_SOURCE,
-		...itemsMetadata(items),
+		...meta,
 		...sanitizeMetadata(body.metadata)
 	};
 	try {
@@ -1686,5 +1683,4 @@ var sandbox_entry_default = { routes: {
 	},
 	admin: { handler: handleAdmin }
 } };
-//#endregion
 export { sandbox_entry_default as default, handleWebhook, itemsMetadata, maybeCreateOrder, orderEntryData, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };

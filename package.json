@@ -1,6 +1,6 @@
 {
   "name": "@livspect/emdash-stripe",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "EmDash CMS plugin: Stripe payments for content entries. Hosted/embedded Checkout, Payment Intents, subscriptions via Stripe Prices, signature-verified webhooks, payment records, optional CMS order entries and event forwarding. CMS entries are the source of truth for what is sellable.",
   "type": "module",
   "main": "dist/index.mjs",
@@ -25,7 +25,7 @@
     "dev": "tsdown src/index.ts src/sandbox-entry.ts --format esm --dts --watch",
     "typecheck": "tsc --noEmit",
     "prepare": "tsdown src/index.ts src/sandbox-entry.ts --format esm --dts --clean",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "pnpm build",
     "test": "vitest run"
   },
   "keywords": [
@@ -51,19 +51,20 @@
   },
   "homepage": "https://github.com/tmyuu/emdash-stripe#readme",
   "dependencies": {
-    "stripe": "^23.1.0"
+    "stripe": "^23.3.0"
   },
   "peerDependencies": {
-    "emdash": ">=1.4.0 <2.0.0"
+    "emdash": ">=1.8.0 <2.0.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260424.1",
-    "emdash": "^1.4.0",
-    "tsdown": "^0.21.7",
-    "typescript": "^5.7.0",
-    "vitest": "^3.2.4"
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "emdash": "^1.8.0",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }

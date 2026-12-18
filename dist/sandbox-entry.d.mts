@@ -1,8 +1,45 @@
-import * as _$emdash_plugin0 from "emdash/plugin";
+/**
+ * Sandbox entrypoint for emdash-stripe.
+ *
+ * Routes:
+ *   - `checkout`       (public) — resolve sellable CMS entries into Stripe
+ *                                 line items and create a Checkout Session
+ *                                 (hosted redirect or embedded page).
+ *   - `payment-intent` (public) — same resolution, but create a PaymentIntent
+ *                                 for custom payment UIs (Payment Element).
+ *   - `subscription`   (public) — create a default_incomplete Subscription for
+ *                                 embedded payment UIs (trusted customer only).
+ *   - `session`        (public) — status lookup for success pages.
+ *   - `config`         (public) — publishable key + sellable collections, so
+ *                                 the site can render buy buttons dynamically.
+ *   - `webhook`        (public) — Stripe webhook endpoint (see below).
+ *   - `admin`                   — Block Kit settings + payments pages.
+ *
+ * Prices are never trusted from the client: requests reference entries by
+ * collection + id/slug, and amounts come from the published entry (numeric
+ * price field → inline `price_data`) or from Stripe itself (Price ID field).
+ *
+ * Webhook authenticity: the `webhook` route declares a raw text body and the
+ * `Stripe-Signature` header (EmDash 1.x route `request` options), so the
+ * handler sees the exact bytes Stripe signed. With a signing secret
+ * configured, each delivery is verified by signature (Web Crypto, Stripe's
+ * default timestamp tolerance) and rejected with HTTP 400 when the signature
+ * is missing or wrong. Without one, the delivery is treated as an untrusted
+ * hint as in 0.5: the handler validates the event ID shape, re-fetches the
+ * event from the Stripe API, and processes only what Stripe returns. Either
+ * way, events are deduplicated via a KV marker, recorded in the `payments`
+ * storage collection, optionally mirrored as CMS order entries, and
+ * optionally forwarded to a host URL as an HMAC-signed POST so host apps can
+ * fulfill orders, send email, etc. Forwarding is at-least-once: a delivery is
+ * only acknowledged to Stripe after the host endpoint accepts the forward, so
+ * a failing host is covered by Stripe's own webhook retries.
+ *
+ * The plugin must run in-process (`plugins:`, not `sandboxed:`): stripe-node
+ * relies on the host Worker's global fetch/SubtleCrypto, which are not
+ * verified inside an isolate.
+ */
 import { PluginContext, SandboxedRouteContext } from "emdash/plugin";
 import Stripe from "stripe";
-
-//#region src/i18n.d.ts
 /**
  * i18n for emdash-stripe.
  *
@@ -17,8 +54,6 @@ import Stripe from "stripe";
  * pins the Stripe Checkout session locale.
  */
 type Lang = "en" | "ja";
-//#endregion
-//#region src/config.d.ts
 /**
  * Declares one EmDash collection as sellable and maps its fields. Every field
  * except `collection` has a sensible default; a bare `{"collection": "x"}` is
@@ -96,27 +131,7 @@ interface Settings {
    */
   forwardBinding: string;
 }
-//#endregion
-//#region src/admin.d.ts
 declare function handleAdmin(routeCtx: SandboxedRouteContext, ctx: PluginContext): Promise<{
-  blocks: ({
-    type: string;
-    text: string;
-    blockId?: undefined;
-    columns?: undefined;
-    rows?: undefined;
-  } | {
-    type: string;
-    blockId: string;
-    columns: {
-      key: string;
-      label: string;
-      format: string;
-    }[];
-    rows: Record<string, unknown>[];
-    text?: undefined;
-  })[];
-} | {
   blocks: ({
     type: string;
     text: string;
@@ -144,9 +159,9 @@ declare function handleAdmin(routeCtx: SandboxedRouteContext, ctx: PluginContext
       action_id: string;
       label: string;
       placeholder: string;
-      initial_value?: undefined;
       options?: undefined;
       multiline?: undefined;
+      initial_value?: undefined;
     } | {
       type: string;
       action_id: string;
@@ -175,19 +190,35 @@ declare function handleAdmin(routeCtx: SandboxedRouteContext, ctx: PluginContext
       placeholder?: undefined;
       multiline?: undefined;
     } | {
+      options?: undefined;
       type: string;
       action_id: string;
       label: string;
       placeholder: string;
       multiline: boolean;
       initial_value: string;
-      options?: undefined;
     })[];
     text?: undefined;
   })[];
+} | {
+  blocks: ({
+    type: string;
+    text: string;
+    blockId?: undefined;
+    columns?: undefined;
+    rows?: undefined;
+  } | {
+    text?: undefined;
+    type: string;
+    blockId: string;
+    columns: {
+      key: string;
+      label: string;
+      format: string;
+    }[];
+    rows: Record<string, unknown>[];
+  })[];
 }>;
-//#endregion
-//#region src/sandbox-entry.d.ts
 /**
  * Fields only the host application may set (they act on someone's Stripe
  * Customer), carried as a `trusted` token the host signs with the shared
@@ -204,9 +235,9 @@ type TrustedResult = {
   error: string;
 };
 /** (exported for tests) */
-declare function resolveTrusted(cfg: Settings, body: Record<string, unknown>): Promise<TrustedResult>;
+export declare function resolveTrusted(cfg: Settings, body: Record<string, unknown>): Promise<TrustedResult>;
 /** Client-supplied metadata: string→string, capped, reserved keys stripped. (exported for tests) */
-declare function sanitizeMetadata(v: unknown): Record<string, string>;
+export declare function sanitizeMetadata(v: unknown): Record<string, string>;
 interface ResolvedItem {
   collection: string;
   entryId: string;
@@ -225,9 +256,9 @@ interface ResolvedItem {
   image?: string;
 }
 /** Display name for a recurring line item from the mapping's template. (exported for tests) */
-declare function renderRecurringName(template: string | undefined, name: string, count: number, interval: RecurringInterval): string;
+export declare function renderRecurringName(template: string | undefined, name: string, count: number, interval: RecurringInterval): string;
 /** Compact metadata describing what was bought, for webhooks and host apps. (exported for tests) */
-declare function itemsMetadata(items: ResolvedItem[]): {
+export declare function itemsMetadata(items: ResolvedItem[]): {
   emdash_items: string;
   emdash_desc: string;
 };
@@ -239,7 +270,7 @@ declare function handleConfig(_routeCtx: SandboxedRouteContext, ctx: PluginConte
   successPath: string;
   cancelPath: string;
 }>;
-interface PaymentRecord {
+export interface PaymentRecord {
   objectType: string;
   status: string;
   amount: number | null;
@@ -264,7 +295,7 @@ interface PaymentRecord {
  * it in plugin content writes, so entries are created as drafts.
  * (exported for tests)
  */
-declare function orderEntryData(recordId: string, record: PaymentRecord): Record<string, unknown>;
+export declare function orderEntryData(recordId: string, record: PaymentRecord): Record<string, unknown>;
 /**
  * Optionally mirror a paid record as a CMS order entry (setting: "Orders
  * collection"). The collection must define the documented field contract —
@@ -272,15 +303,15 @@ declare function orderEntryData(recordId: string, record: PaymentRecord): Record
  * and `checkout.session.async_payment_succeeded` don't create two orders.
  * (exported for tests)
  */
-declare function maybeCreateOrder(ctx: PluginContext, cfg: Settings, recordId: string, record: PaymentRecord): Promise<void>;
+export declare function maybeCreateOrder(ctx: PluginContext, cfg: Settings, recordId: string, record: PaymentRecord): Promise<void>;
 /**
  * Amount per billing period across all subscription items, or null when an
  * item has no fixed unit amount (e.g. tiered/metered) or currencies differ.
  * (exported for tests)
  */
-declare function subscriptionAmount(sub: Stripe.Subscription): number | null;
+export declare function subscriptionAmount(sub: Stripe.Subscription): number | null;
 /** (exported for tests) */
-declare function handleWebhook(routeCtx: SandboxedRouteContext, ctx: PluginContext): Promise<_$emdash_plugin0.PluginResponse>;
+export declare function handleWebhook(routeCtx: SandboxedRouteContext, ctx: PluginContext): Promise<import("emdash/plugin").PluginResponse>;
 declare const _default: {
   routes: {
     checkout: {
@@ -318,5 +349,4 @@ declare const _default: {
     };
   };
 };
-//#endregion
-export { PaymentRecord, _default as default, handleWebhook, itemsMetadata, maybeCreateOrder, orderEntryData, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };
+export { _default as default };
