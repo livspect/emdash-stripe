@@ -26,7 +26,8 @@ land in a new major version, so `^1.0.0` picks up every 1.x fix and feature.
 | 0.1 – 0.5 | 0.27.x | 22 |
 | 0.6.0 | 1.4+ (1.x) | 23 (`2026-10-28.endive`) |
 | 0.7.0 | 1.4+ (1.x) | 23 (`2026-10-28.endive`) — first release on npm as `@livspect/emdash-stripe` |
-| 1.0.x | 1.4+ (1.x) | 23 (`2026-10-28.endive`) |
+| 1.0.0 | 1.4+ (1.x) | 23 (`2026-10-28.endive`) — the optional orders collection never receives entries (the `status` key is refused) |
+| 1.0.1 | 1.4+ (1.x, tested on 1.8) | 23 (`2026-10-28.endive`) |
 
 Sites still on EmDash 0.27 should pin `github:tmyuu/emdash-stripe#v0.5.0`.
 
@@ -260,7 +261,7 @@ Two optional, composable mechanisms:
 
 ### 1. CMS order entries
 
-Set **Orders collection** on the settings page to a collection slug. On each successful payment the plugin creates one entry there (deduplicated). The collection must define these fields:
+Set **Orders collection** on the settings page to a collection slug. On each successful payment the plugin creates one entry there (deduplicated) as a draft, so orders are never public. The collection must define exactly these fields and no other required ones; leave them optional, since some are empty for some payments (EmDash rejects an empty value in a required field, and a key the collection does not define):
 
 | Field slug | Type | Content |
 |---|---|---|
@@ -271,7 +272,6 @@ Set **Orders collection** on the settings page to a collection slug. On each suc
 | `currency` | text | ISO code |
 | `email` | text | customer email |
 | `customerName` | text | customer name |
-| `status` | text | `paid` |
 | `items` | text | JSON `[{"c": collection, "id": entryId, "q": qty}]` |
 
 ### 2. Signed event forwarding

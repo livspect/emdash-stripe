@@ -259,6 +259,21 @@ interface PaymentRecord {
   updatedAt: string;
 }
 /**
+ * Field values for an order entry — exactly the documented field contract
+ * (see README). No `status`: it is a reserved slug, and EmDash 1.8+ refuses
+ * it in plugin content writes, so entries are created as drafts.
+ * (exported for tests)
+ */
+declare function orderEntryData(recordId: string, record: PaymentRecord): Record<string, unknown>;
+/**
+ * Optionally mirror a paid record as a CMS order entry (setting: "Orders
+ * collection"). The collection must define the documented field contract —
+ * see README. Deduplicated via a KV marker so `checkout.session.completed`
+ * and `checkout.session.async_payment_succeeded` don't create two orders.
+ * (exported for tests)
+ */
+declare function maybeCreateOrder(ctx: PluginContext, cfg: Settings, recordId: string, record: PaymentRecord): Promise<void>;
+/**
  * Amount per billing period across all subscription items, or null when an
  * item has no fixed unit amount (e.g. tiered/metered) or currencies differ.
  * (exported for tests)
@@ -304,4 +319,4 @@ declare const _default: {
   };
 };
 //#endregion
-export { PaymentRecord, _default as default, handleWebhook, itemsMetadata, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };
+export { PaymentRecord, _default as default, handleWebhook, itemsMetadata, maybeCreateOrder, orderEntryData, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };

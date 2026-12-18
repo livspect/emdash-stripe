@@ -1318,10 +1318,29 @@ async function upsertPayment(ctx, id, patch) {
 	return record;
 }
 /**
+* Field values for an order entry — exactly the documented field contract
+* (see README). No `status`: it is a reserved slug, and EmDash 1.8+ refuses
+* it in plugin content writes, so entries are created as drafts.
+* (exported for tests)
+*/
+function orderEntryData(recordId, record) {
+	return {
+		title: `Order ${recordId.slice(-8).toUpperCase()}`,
+		stripeId: recordId,
+		paymentIntentId: record.paymentIntentId ?? "",
+		amount: record.amount ?? 0,
+		currency: record.currency ?? "",
+		email: record.email ?? "",
+		customerName: record.customerName ?? "",
+		items: record.items ?? ""
+	};
+}
+/**
 * Optionally mirror a paid record as a CMS order entry (setting: "Orders
 * collection"). The collection must define the documented field contract —
 * see README. Deduplicated via a KV marker so `checkout.session.completed`
 * and `checkout.session.async_payment_succeeded` don't create two orders.
+* (exported for tests)
 */
 async function maybeCreateOrder(ctx, cfg, recordId, record) {
 	if (!cfg.ordersCollection || record.status !== "paid") return;
@@ -1332,17 +1351,7 @@ async function maybeCreateOrder(ctx, cfg, recordId, record) {
 	const markerKey = `state:order:${recordId}`;
 	if (await ctx.kv.get(markerKey)) return;
 	try {
-		const entry = await ctx.content.create(cfg.ordersCollection, {
-			title: `Order ${recordId.slice(-8).toUpperCase()}`,
-			stripeId: recordId,
-			paymentIntentId: record.paymentIntentId ?? "",
-			amount: record.amount ?? 0,
-			currency: record.currency ?? "",
-			email: record.email ?? "",
-			customerName: record.customerName ?? "",
-			status: "paid",
-			items: record.items ?? ""
-		});
+		const entry = await ctx.content.create(cfg.ordersCollection, orderEntryData(recordId, record));
 		await ctx.kv.set(markerKey, {
 			entryId: entry.id,
 			at: (/* @__PURE__ */ new Date()).toISOString()
@@ -1678,4 +1687,4 @@ var sandbox_entry_default = { routes: {
 	admin: { handler: handleAdmin }
 } };
 //#endregion
-export { sandbox_entry_default as default, handleWebhook, itemsMetadata, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };
+export { sandbox_entry_default as default, handleWebhook, itemsMetadata, maybeCreateOrder, orderEntryData, renderRecurringName, resolveTrusted, sanitizeMetadata, subscriptionAmount };
