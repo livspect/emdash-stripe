@@ -22,9 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm >= 11.5.1; pin the version we verified.
-      - run: npm install -g npm@11.19.1
       - name: Check the tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
       - run: pnpm install --frozen-lockfile
@@ -33,4 +30,6 @@ jobs:
       - run: pnpm build
       - name: Check the committed dist matches the build
         run: git diff --exit-code dist
-      - run: npm publish --access public
+      # pnpm 12 does trusted publishing (OIDC) itself. The tag checkout is a
+      # detached HEAD, so skip the branch check; the tag check and dist diff guard it.
+      - run: pnpm publish --access public --no-git-checks

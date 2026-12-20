@@ -35,7 +35,7 @@ Sites still on EmDash 0.27 should pin `github:tmyuu/emdash-stripe#v0.5.0`.
 ## Install
 
 ```sh
-pnpm add @livspect/emdash-stripe   # or: npm i @livspect/emdash-stripe
+pnpm add @livspect/emdash-stripe
 ```
 
 ```js
