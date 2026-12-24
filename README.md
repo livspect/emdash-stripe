@@ -30,7 +30,7 @@ land in a new major version, so `^1.0.0` picks up every 1.x fix and feature.
 | 1.0.1 | 1.4+ (1.x, tested on 1.8) | 23 (`2026-10-28.endive`) |
 | 1.1.x | 1.8+ (1.x) | 23 (`2026-10-28.endive`) |
 
-Sites still on EmDash 0.27 should pin `github:tmyuu/emdash-stripe#v0.5.0`.
+Sites still on EmDash 0.27 should pin `github:livspect/emdash-stripe#v0.5.0`.
 
 ## Install
 
@@ -341,7 +341,7 @@ Up to 0.6.x the plugin was installed straight from GitHub under the unscoped
 name `emdash-stripe`. From 0.7.0 it is published on npm as `@livspect/emdash-stripe`, and
 the plugin locates its sandbox entry by that name, so update every reference:
 
-1. `package.json`: replace the `"emdash-stripe": "github:tmyuu/emdash-stripe#v…"`
+1. `package.json`: replace the `"emdash-stripe": "github:livspect/emdash-stripe#v…"`
    dependency with `"@livspect/emdash-stripe": "^1.0.0"`. Remove the old name from
    `pnpm.onlyBuiltDependencies` and from `allowBuilds` / `onlyBuiltDependencies` in
    `pnpm-workspace.yaml` — the npm tarball ships a built `dist/`. A stale entry makes

@@ -1,7 +1,7 @@
 # Publishes to npm when a version tag (vX.Y.Z) is pushed.
 # Uses npm trusted publishing (OIDC): no npm token is stored in this repo.
 # Configure it once on npmjs.com: package settings -> Trusted publishing ->
-# GitHub Actions, repository tmyuu/emdash-stripe, workflow publish.yml.
+# GitHub Actions, repository livspect/emdash-stripe, workflow publish.yml.
 name: Publish to npm
 
 on:

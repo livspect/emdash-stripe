@@ -44,12 +44,12 @@
   "author": "Yushi Matsui <https://github.com/tmyuu>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tmyuu/emdash-stripe.git"
+    "url": "git+https://github.com/livspect/emdash-stripe.git"
   },
   "bugs": {
-    "url": "https://github.com/tmyuu/emdash-stripe/issues"
+    "url": "https://github.com/livspect/emdash-stripe/issues"
   },
-  "homepage": "https://github.com/tmyuu/emdash-stripe#readme",
+  "homepage": "https://github.com/livspect/emdash-stripe#readme",
   "dependencies": {
     "stripe": "^23.3.0"
   },
